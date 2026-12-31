@@ -105,7 +105,7 @@
         <button type="button" id="btnAddPorteiro">Cadastrar</button>
       </div>
       <ul class="porteiros" id="listaDePorteiros"></ul>
-      <div class="dica">Cada porteiro entra na página do porteiro com o próprio nome e o PIN de 4 números. Ao trocar o PIN ou desconectar, ele sai na hora.</div>
+      <div class="dica">Cada porteiro entra na página do operador só com o próprio nome. Ao desconectar, ele sai na hora.</div>
       <div class="msg oculto" id="msgPorteiros"></div>
     </div>
 
@@ -281,7 +281,6 @@
         '<div class="dica" style="margin-top:2px">' + esc(situacao) + '</div></div>' +
         '<div class="acoes">' +
         (p.conectado ? '<button type="button" data-acao="desconectar">Desconectar</button>' : '') +
-        '<button type="button" data-acao="pin">Novo PIN</button>' +
         '<button type="button" data-acao="remover">' + remover + '</button>' +
         '</div></li>';
     }).join('');
@@ -294,7 +293,7 @@
     rpc('admin_porteiro_criar', { p_nome: nome }).then(function (r) {
       if (r && r.ok) {
         $('novoPorteiro').value = '';
-        aviso('msgPorteiros', 'Porteiro ' + r.nome + ' cadastrado. PIN: ' + r.pin + '. Anote agora, ele não aparece de novo.', false);
+        aviso('msgPorteiros', 'Porteiro ' + r.nome + ' cadastrado. Ele entra na página do operador só com o nome.', false);
         carregarPorteiros();
       } else if (r && r.erro === 'ja_existe') {
         aviso('msgPorteiros', 'Já existe um porteiro com esse nome.', true);
@@ -309,17 +308,8 @@
     if (acao !== 'remover') confirmarRemoverId = null;
     if (acao === 'desconectar') {
       rpc('admin_desconectar', { p_id: id }).then(function () {
-        aviso('msgPorteiros', nome + ' foi desconectado. Ele precisa entrar de novo com o PIN.', false);
+        aviso('msgPorteiros', nome + ' foi desconectado. Ele precisa entrar de novo pelo nome.', false);
         carregarPorteiros();
-      }).catch(function (e) { tratarErro(e, 'msgPorteiros'); });
-    } else if (acao === 'pin') {
-      rpc('admin_porteiro_novo_pin', { p_id: id }).then(function (r) {
-        if (r && r.ok) {
-          aviso('msgPorteiros', 'Novo PIN de ' + r.nome + ': ' + r.pin + '. Anote agora. Ele foi desconectado e precisa entrar de novo.', false);
-          carregarPorteiros();
-        } else {
-          aviso('msgPorteiros', 'Porteiro não encontrado.', true);
-        }
       }).catch(function (e) { tratarErro(e, 'msgPorteiros'); });
     } else if (acao === 'remover') {
       if (confirmarRemoverId !== id) {

@@ -104,11 +104,9 @@
   <div class="bloco" id="blocoLogin">
     <label for="loginNome">Seu nome de porteiro</label>
     <input type="text" id="loginNome" placeholder="Digite seu nome" autocomplete="off" autocapitalize="words">
-    <label for="loginPin" style="margin-top:12px">PIN de 4 números</label>
-    <input type="password" id="loginPin" inputmode="numeric" maxlength="4" placeholder="····" autocomplete="off">
     <button type="button" id="btnEntrar">Entrar</button>
     <div class="msg oculto" id="msgLogin"></div>
-    <div class="dica">Seu nome e PIN são cadastrados pelo admin.</div>
+    <div class="dica">Seu nome é cadastrado pelo admin.</div>
   </div>
 
   <div class="sessao oculto" id="blocoSessao">
@@ -247,7 +245,6 @@
     $('detalhe').classList.add('oculto');
     $('resultados').innerHTML = '';
     $('busca').value = '';
-    $('loginPin').value = '';
     $('blocoLogin').classList.remove('oculto');
     $('btnEntrar').disabled = false;
     aviso('msgAviso', '', false);
@@ -256,7 +253,7 @@
 
   function tratarSessaoEncerrada() {
     apagarSessao();
-    mostrarLogin('Sua sessão foi encerrada pelo admin. Entre de novo pelo seu nome e PIN.');
+    mostrarLogin('Sua sessão foi encerrada pelo admin. Entre de novo pelo seu nome.');
   }
 
   function mostrarPainel() {
@@ -293,25 +290,21 @@
     }, function () { /* sem internet: tenta de novo no próximo ciclo */ });
   }
 
-  // ----- login com nome + PIN -----
+  // ----- login só com o nome -----
   function entrar() {
     var nome = $('loginNome').value.trim();
-    var pin = $('loginPin').value.trim();
-    if (!nome || !/^\d{4}$/.test(pin)) {
-      aviso('msgLogin', 'Digite seu nome e o PIN de 4 números.', true);
+    if (!nome) {
+      aviso('msgLogin', 'Digite seu nome.', true);
       return;
     }
     $('btnEntrar').disabled = true;
-    rpc('porteiro_entrar', { p_nome: nome, p_pin: pin }).then(function (r) {
+    rpc('porteiro_entrar', { p_nome: nome }).then(function (r) {
       if (r && r.ok) {
         sessao = { token: r.token, nome: r.nome };
         gravarSessao(sessao);
-        $('loginPin').value = '';
         mostrarPainel();
-      } else if (r && r.erro === 'bloqueado') {
-        aviso('msgLogin', 'Muitas tentativas erradas. Aguarde alguns minutos e tente de novo.', true);
       } else {
-        aviso('msgLogin', 'Nome ou PIN incorreto.', true);
+        aviso('msgLogin', 'Nome não encontrado. Confira com o admin.', true);
       }
     }).catch(function (e) {
       aviso('msgLogin', textoErro(e), true);
@@ -487,8 +480,7 @@
 
   // ----- eventos -----
   $('btnEntrar').addEventListener('click', entrar);
-  $('loginNome').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginPin').focus(); });
-  $('loginPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+  $('loginNome').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
 
   $('busca').addEventListener('input', function () {
     clearTimeout(timerBusca);
@@ -523,7 +515,7 @@
         mostrarPainel();
       } else {
         apagarSessao();
-        mostrarLogin('Sua sessão expirou. Entre de novo pelo seu nome e PIN.');
+        mostrarLogin('Sua sessão expirou. Entre de novo pelo seu nome.');
       }
     }, function () {
       mostrarLogin('Sem internet no momento. Verifique a conexão e tente de novo.');
