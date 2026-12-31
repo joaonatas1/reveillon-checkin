@@ -118,13 +118,24 @@
     </div>
 
     <div class="bloco">
-      <h2>3. Exportar check-ins</h2>
+      <h2>3. Adicionar convidado</h2>
+      <label for="convidadoNome">Nome</label>
+      <input type="text" id="convidadoNome" placeholder="Ex.: Maria Silva" autocomplete="off" autocapitalize="words">
+      <label for="convidadoTelefone">Telefone</label>
+      <input type="tel" id="convidadoTelefone" placeholder="Ex.: (21) 99999-0000" autocomplete="off" inputmode="tel">
+      <button type="button" id="btnAddConvidado">Adicionar convidado</button>
+      <div class="dica">Ele aparece na busca do operador na hora. O telefone é opcional.</div>
+      <div class="msg oculto" id="msgConvidado"></div>
+    </div>
+
+    <div class="bloco">
+      <h2>4. Exportar check-ins</h2>
       <button class="secundario" id="btnExportar">Baixar check-ins feitos (XLS)</button>
       <div class="msg oculto" id="msgExportar"></div>
     </div>
 
     <div class="bloco">
-      <h2>4. Apagar a lista</h2>
+      <h2>5. Apagar a lista</h2>
       <button class="perigo" id="btnApagar">Apagar toda a lista</button>
       <div class="dica">Apaga todos os participantes e check-ins do banco. Exporte antes, se precisar.</div>
       <div class="msg oculto" id="msgApagar"></div>
@@ -329,6 +340,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       .then(function () { $('btnAddPorteiro').disabled = false; });
   }
 
+  function adicionarConvidado() {
+    var nome = $('convidadoNome').value.trim();
+    var telefone = $('convidadoTelefone').value.trim();
+    if (!nome) { aviso('msgConvidado', 'Digite o nome do convidado.', true); return; }
+    $('btnAddConvidado').disabled = true;
+    rpc('admin_adicionar_convidado', { p_nome: nome, p_telefone: telefone }).then(function (r) {
+      if (r && r.ok) {
+        $('convidadoNome').value = '';
+        $('convidadoTelefone').value = '';
+        aviso('msgConvidado', 'Convidado ' + r.nome + ' cadastrado. O operador já encontra pelo nome ou pelo telefone.', false);
+        carregarResumo();
+      } else {
+        aviso('msgConvidado', 'Digite um nome válido.', true);
+      }
+    }).catch(function (e) { tratarErro(e, 'msgConvidado'); })
+      .then(function () { $('btnAddConvidado').disabled = false; });
+  }
+
   function acaoPorteiro(id, acao, nome) {
     if (acao !== 'remover') confirmarRemoverId = null;
     if (acao === 'desconectar') {
@@ -491,6 +520,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('btnSair').addEventListener('click', sair);
 
   $('btnAddPorteiro').addEventListener('click', adicionarPorteiro);
+  $('btnAddConvidado').addEventListener('click', adicionarConvidado);
+  $('convidadoTelefone').addEventListener('keydown', function (e) { if (e.key === 'Enter') adicionarConvidado(); });
   $('novoPorteiro').addEventListener('keydown', function (e) { if (e.key === 'Enter') adicionarPorteiro(); });
 
   $('listaDePorteiros').addEventListener('click', function (e) {
